@@ -20,14 +20,14 @@ uses your job-board accounts.
 
 ## Download
 
-**With Git:** on the GitHub page click **Code** and copy the HTTPS URL, then:
+**With Git:**
 
 ```sh
-git clone <the URL you copied>
-cd jobfit
+git clone https://github.com/cuadros-code/job-fit.git
+cd job-fit
 ```
 
-**Without Git:** on the GitHub page click **Code → Download ZIP**, unzip it, and open the folder.
+**Without Git:** [download the ZIP](https://github.com/cuadros-code/job-fit/archive/refs/heads/main.zip), unzip it, and open the folder.
 
 ## Run it
 

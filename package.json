@@ -3,6 +3,14 @@
   "version": "0.2.0",
   "description": "Find remote jobs and rank them by how well they fit your resume, with optional Claude or ChatGPT scoring. Runs locally.",
   "license": "MIT",
+  "homepage": "https://github.com/cuadros-code/job-fit#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cuadros-code/job-fit.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cuadros-code/job-fit/issues"
+  },
   "private": true,
   "type": "module",
   "engines": {
