@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador de empleo</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1c2230; --muted:#667085; --line:#e3e6ec; --accent:#2457d6; --good:#157347; --warn:#9a6700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b1f28; --text:#e8eaf0; --muted:#9aa3b5; --line:#2c3240; --accent:#7ea2ff; --good:#5fd39b; --warn:#e7b955; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:860px; margin:0 auto; padding:24px 16px 64px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 { font-size:22px; margin:0; }
+  h3 { margin:0; font-size:16px; }
+  a { color:var(--accent); }
+  button, input, textarea, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:7px 11px; }
+  button { cursor:pointer; }
+  button.primary, button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  button:disabled { opacity:.6; cursor:wait; }
+  label { display:block; margin-top:10px; font-size:13px; color:var(--muted); }
+  label input, label textarea { width:100%; color:var(--text); }
+  details.panel, article { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-top:12px; }
+  summary { cursor:pointer; }
+  .muted { color:var(--muted); font-size:13px; }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin:20px 0 4px; }
+  .top { display:flex; justify-content:space-between; gap:12px; }
+  .score { font-weight:700; font-size:18px; white-space:nowrap; }
+  .good { color:var(--good); } .warn { color:var(--warn); }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .desc { white-space:pre-wrap; max-height:320px; overflow:auto; font-size:14px; }
+  article textarea { width:100%; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Buscador de empleo</h1>
+    <button id="search" class="primary">Buscar ofertas</button>
+  </header>
+  <p id="status" class="muted" role="status"></p>
+
+  <details class="panel" id="profilePanel">
+    <summary>Mi perfil (separa con comas)</summary>
+    <form id="profile">
+      <label>Cargos que busco, como aparecen en el título<input name="roles" placeholder="frontend, full stack, data analyst"></label>
+      <label>Mis habilidades<input name="skills" placeholder="react, typescript, sql"></label>
+      <label>Descartar si el título contiene<input name="avoid" placeholder="senior, lead, php"></label>
+      <label>Ubicaciones que me sirven<input name="locations" placeholder="worldwide, latam, colombia"></label>
+      <div class="actions"><button class="primary">Guardar perfil</button></div>
+    </form>
+  </details>
+
+  <details class="panel">
+    <summary>Añadir una oferta a mano (LinkedIn u otra web)</summary>
+    <form id="add">
+      <label>Título<input name="title" required></label>
+      <label>Enlace<input name="url" type="url" required></label>
+      <label>Empresa<input name="company"></label>
+      <label>Ubicación<input name="location"></label>
+      <label>Descripción<textarea name="description" rows="4"></textarea></label>
+      <div class="actions"><button class="primary">Añadir</button></div>
+    </form>
+  </details>
+
+  <nav class="tabs" id="tabs"></nav>
+  <input id="filter" type="search" placeholder="Filtrar por título o empresa" aria-label="Filtrar" style="width:100%">
+  <div id="jobs"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const LOCATION = { compatible: 'ubicación compatible', revisar: 'revisa la ubicación', desconocida: 'sin ubicación indicada' };
+let state, tab = 'nueva', limit = 50;
+
+// Los textos de las ofertas vienen de terceros: se insertan siempre como texto, nunca como HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+async function api(method, path, body) {
+  const response = await fetch(path, body === undefined ? {} : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+const say = (text) => { $('#status').textContent = text; };
+const guard = (fn) => async (...args) => { try { await fn(...args); } catch (error) { say(error.message); } };
+
+async function load() {
+  state = await api('GET', '/api/state');
+  render();
+}
+
+function summary() {
+  const last = state.lastSearch;
+  if (!last) return state.profile.roles.length ? 'Pulsa "Buscar ofertas".' : 'Empieza por completar tu perfil.';
+  const sources = last.report.map((r) => `${r.source}: ${r.error ? 'falló (' + r.error + ')' : r.count}`).join(' · ');
+  return `Última búsqueda ${new Date(last.at).toLocaleString('es')}: ${last.added} nuevas. Revisadas: ${sources}`;
+}
+
+function card(job) {
+  const m = job.match;
+  const select = el('select', { ariaLabel: 'Estado' }, ...state.statuses.map((s) => el('option', { value: s, textContent: s })));
+  select.value = job.status;
+  select.onchange = guard(async () => { await api('PATCH', '/api/job', { id: job.id, status: select.value }); await load(); });
+  const notes = el('textarea', { rows: 2, placeholder: 'Notas: contacto, fecha de entrevista…', value: job.notes });
+  notes.onchange = guard(async () => { await api('PATCH', '/api/job', { id: job.id, notes: notes.value }); job.notes = notes.value; say('Nota guardada.'); });
+  const matched = [...m.roles, ...m.skills];
+  return el('article', {},
+    el('div', { className: 'top' },
+      el('div', {},
+        el('h3', {}, el('a', { href: job.url, target: '_blank', rel: 'noopener', textContent: job.title })),
+        el('div', { textContent: [job.company, job.location, job.salary].filter(Boolean).join(' · ') })),
+      el('span', { className: 'score ' + (m.score >= 70 ? 'good' : ''), textContent: m.score + '/100' })),
+    el('div', { className: 'muted' },
+      el('span', { textContent: `${job.source} · ${job.date ? new Date(job.date).toLocaleDateString('es') : ''} · ${matched.length ? 'coincide: ' + matched.join(', ') : 'sin coincidencias'} · ` }),
+      el('span', { className: m.location === 'compatible' ? 'good' : 'warn', textContent: LOCATION[m.location] })),
+    el('details', {}, el('summary', { textContent: 'Descripción' }), el('div', { className: 'desc', textContent: job.description })),
+    el('div', { className: 'actions' }, el('span', { className: 'muted', textContent: 'Estado' }), select),
+    notes);
+}
+
+function render() {
+  $('#tabs').replaceChildren(...state.statuses.map((s) => {
+    const button = el('button', { textContent: `${s} (${state.jobs.filter((j) => j.status === s).length})`, ariaPressed: String(s === tab) });
+    button.onclick = () => { tab = s; limit = 50; render(); };
+    return button;
+  }));
+  renderJobs();
+}
+
+function renderJobs() {
+  const query = $('#filter').value.toLowerCase();
+  const jobs = state.jobs.filter((j) => j.status === tab && `${j.title} ${j.company}`.toLowerCase().includes(query));
+  const more = jobs.length > limit && el('button', { textContent: `Ver más (${jobs.length - limit})` });
+  if (more) more.onclick = () => { limit += 50; renderJobs(); };
+  $('#jobs').replaceChildren(...jobs.slice(0, limit).map(card), ...[more || null, jobs.length ? null : el('p', { className: 'muted', textContent: 'No hay ofertas aquí.' })].filter(Boolean));
+}
+
+$('#filter').oninput = renderJobs;
+
+$('#search').onclick = guard(async () => {
+  $('#search').disabled = true;
+  say('Buscando…');
+  try { await api('POST', '/api/search', {}); await load(); say(summary()); }
+  finally { $('#search').disabled = false; }
+});
+
+$('#profile').onsubmit = guard(async (event) => {
+  event.preventDefault();
+  const body = Object.fromEntries([...new FormData(event.target)].map(([k, v]) => [k, v.split(',')]));
+  await api('PUT', '/api/profile', body);
+  await load();
+  say('Perfil guardado. Pulsa "Buscar ofertas".');
+});
+
+$('#add').onsubmit = guard(async (event) => {
+  event.preventDefault();
+  await api('POST', '/api/job', Object.fromEntries(new FormData(event.target)));
+  event.target.reset();
+  tab = 'guardada';
+  await load();
+  say('Oferta añadida.');
+});
+
+guard(async () => {
+  await load();
+  for (const [name, values] of Object.entries(state.profile)) $('#profile').elements[name].value = values.join(', ');
+  $('#profilePanel').open = !state.profile.roles.length;
+  say(summary());
+})();
+</script>
+</body>
+</html>
