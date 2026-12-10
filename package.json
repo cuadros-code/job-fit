@@ -1,8 +1,21 @@
 {
-  "name": "buscador-empleo",
-  "version": "0.1.0",
+  "name": "jobfit",
+  "version": "0.2.0",
+  "description": "Find remote jobs and rank them by how well they fit your resume, with optional Claude or ChatGPT scoring. Runs locally.",
+  "license": "MIT",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node server.js --open", "test": "node --test" }
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js --open",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "mammoth": "^1.13.1",
+    "openai": "^7.72.0",
+    "unpdf": "^3.0.0"
+  }
 }
