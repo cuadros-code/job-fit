@@ -58,3 +58,15 @@
 .dark .score-great { color: #4ade80; background: #173326; }
 .dark .score-good { color: #fbbf24; background: #3a2e12; }
 .dark .score-low { color: #9ca3af; background: #252d3a; }
+
+/* App screenshot on the home page */
+.app-shot { margin-top: 48px; }
+.app-shot img {
+  width: 100%; height: auto; border-radius: 14px;
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: 0 24px 48px rgba(31, 41, 55, 0.16);
+}
+.dark .app-shot img { box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5); }
+.app-shot .dark-only, .dark .app-shot .light-only { display: none; }
+.dark .app-shot .dark-only { display: block; }
+.vp-doc .shot-caption { text-align: center; font-size: 14px; color: var(--vp-c-text-2); margin-top: 12px; }

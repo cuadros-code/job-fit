@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 
 const repo = 'https://github.com/cuadros-code/job-fit'
+const site = 'https://cuadros-code.github.io/job-fit/'
 
 export default defineConfig({
   title: 'JobFit',
@@ -17,6 +18,14 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#2563EB' }],
     ['meta', { property: 'og:title', content: 'JobFit — find remote jobs that fit you' }],
     ['meta', { property: 'og:description', content: 'Search four job boards at once and rank every listing against your resume. Runs on your computer.' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:url', content: site }],
+    ['meta', { property: 'og:image', content: `${site}og-image.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: 'JobFit: find remote jobs that fit you' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { name: 'twitter:image', content: `${site}og-image.png` }],
   ],
   themeConfig: {
     logo: '/logo.svg',

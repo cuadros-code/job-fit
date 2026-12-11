@@ -43,6 +43,12 @@ features:
 
 <div class="home-body vp-doc">
 
+<div class="app-shot">
+  <img class="light-only" src="/app-light.png" alt="JobFit ranking remote jobs: a React Developer role scored 94, Great fit, with the AI's reason" width="1280" height="800" loading="lazy">
+  <img class="dark-only" src="/app-dark.png" alt="JobFit ranking remote jobs: a React Developer role scored 94, Great fit, with the AI's reason" width="1280" height="800" loading="lazy">
+</div>
+<p class="shot-caption">Sample data. Every job gets a score, and with AI, a reason.</p>
+
 ## Run it in three steps
 
 1. **Install [Node.js](https://nodejs.org) 22 or later** (the LTS version is fine).
