@@ -1,5 +1,7 @@
 # JobFit
 
+**Website:** https://cuadros-code.github.io/job-fit/
+
 Find remote jobs and rank them by how well they fit you. JobFit pulls listings from four job boards, scores each
 one against your resume and the roles you want, and helps you track where you applied.
 

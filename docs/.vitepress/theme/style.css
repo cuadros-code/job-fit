@@ -1,0 +1,60 @@
+/* Same blue and "great fit" green as the app (public/index.html). */
+:root {
+  --vp-c-brand-1: #2563eb;
+  --vp-c-brand-2: #1d4ed8;
+  --vp-c-brand-3: #2563eb;
+  --vp-c-brand-soft: rgba(37, 99, 235, 0.12);
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #2563eb 20%, #15803d);
+  --vp-home-hero-image-background-image: linear-gradient(-45deg, #2563eb 50%, #15803d 50%);
+  --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+  --vp-c-brand-1: #60a5fa;
+  --vp-c-brand-2: #93c5fd;
+  --vp-c-brand-3: #2563eb;
+  --vp-c-brand-soft: rgba(96, 165, 250, 0.16);
+
+  --vp-home-hero-name-background: linear-gradient(120deg, #60a5fa 20%, #4ade80);
+}
+
+@media (min-width: 960px) {
+  :root { --vp-home-hero-image-filter: blur(72px); }
+}
+
+/* Markdown body under the home hero/features */
+.vp-doc.home-body { max-width: 960px; margin: 0 auto; }
+.home-body h2 { border-top: 0; margin-top: 56px; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.cards a {
+  display: block;
+  padding: 20px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.cards a:hover { border-color: var(--vp-c-brand-1); }
+.cards strong { display: block; font-size: 16px; margin-bottom: 6px; }
+.cards span { color: var(--vp-c-text-2); font-size: 14px; line-height: 1.5; }
+
+.score-demo { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.score-demo span {
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+}
+.score-great { color: #15803d; background: #e8f7ee; }
+.score-good { color: #b45309; background: #fef4e2; }
+.score-low { color: #6b7280; background: #f1f2f4; }
+.dark .score-great { color: #4ade80; background: #173326; }
+.dark .score-good { color: #fbbf24; background: #3a2e12; }
+.dark .score-low { color: #9ca3af; background: #252d3a; }
